@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuhsa Web Tech — Official WhatsApp Cloud API Bulk Messaging SaaS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Font: Inter & Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            nuhsa: {
+              navy: '#1A1438',
+              gold: '#D4AF37',
+              goldLight: '#F3D678',
+              magenta: '#C81D77',
+            },
+            wa: {
+              green: '#25D366',
+              dark: '#075E54',
+              teal: '#128C7E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+    .wa-wallpaper {
+      background-color: #efeae2;
+      background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px), radial-gradient(#cbd5e1 0.85px, #efeae2 0.85px);
+      background-size: 34px 34px;
+      background-position: 0 0, 17px 17px;
+    }
+    .dark .wa-wallpaper {
+      background-color: #0b141a;
+      background-image: radial-gradient(#1e293b 0.85px, transparent 0.85px), radial-gradient(#1e293b 0.85px, #0b141a 0.85px);
+    }
+
+    .gold-shimmer {
+      background: linear-gradient(135deg, #B8860B 0%, #F5D77F 45%, #D4AF37 70%, #9A7209 100%);
+    }
+    .nuhsa-hero-bg {
+      background: radial-gradient(circle at 15% 20%, rgba(200, 29, 119, 0.16), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(37, 211, 102, 0.14), transparent 45%),
+                  linear-gradient(135deg, #120D29 0%, #1A1438 55%, #0E1F2F 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Global Toast Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. AUTHENTICATION GATEWAY (SIGN UP / LOGIN / DEMO ACCESS)             -->
+  <!-- ===================================================================== -->
+  <div id="auth-gateway" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Brand Showcase Panel (Nuhsa Web Tech + Official WhatsApp API) -->
+    <div class="lg:w-5/12 nuhsa-hero-bg text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
+      <!-- Top Dual Brand Lockup -->
+      <div class="flex flex-wrap items-center justify-between gap-4 z-10">
+        <!-- Nuhsa Web Tech Custom SVG Logo -->
+        <div class="flex items-center gap-3 bg-white/95 px-3.5 py-2 rounded-2xl shadow-lg">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="nuhsaGoldAuth" x1="8" y1="12" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#D4AF37"/>
+                <stop offset="45%" stop-color="#F7DF8B"/>
+                <stop offset="75%" stop-color="#C59B27"/>
+                <stop offset="100%" stop-color="#8E6B13"/>
+              </linearGradient>
+              <radialGradient id="nuhsaDotAuth" cx="44" cy="11" r="8" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF4DA6"/>
+                <stop offset="65%" stop-color="#C81D77"/>
+                <stop offset="100%" stop-color="#8A0E4E"/>
+              </radialGradient>
+            </defs>
+            <path d="M12 52V14H21L41 39V22H49V52H40L20 27V52H12Z" fill="url(#nuhsaGoldAuth)"/>
+            <circle cx="45" cy="12" r="6.5" fill="url(#nuhsaDotAuth)"/>
+          </svg>
+          <div class="leading-none">
+            <div class="font-display font-extrabold text-base tracking-tight text-[#1A1438]">NUHSA</div>
+            <div class="font-display font-bold text-[10px] tracking-[0.22em] text-[#C81D77] mt-0.5">WEB-TECH</div>
+          </div>
+        </div>
+
+        <!-- Official WhatsApp API Badge -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+          <i class="fa-brands fa-whatsapp text-base text-[#25D366]"></i>
+          <span>Official Cloud API</span>
+        </div>
+      </div>
+
+      <!-- Center Value Proposition -->
+      <div class="my-10 lg:my-0 space-y-6 z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-amber-200">
+          <i class="fa-solid fa-bolt text-amber-400"></i>
+          <span>Enterprise Business Automation Suite</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+          Send Bulk WhatsApp Campaigns Directly via <span class="text-[#25D366]">Meta Cloud API</span>
+        </h1>
+        <p class="text-sm text-slate-300 leading-relaxed max-w-md">
+          Built and engineered by <strong class="text-white">Nuhsa Web Tech</strong>. Connect your Meta Developer App, sync verified templates, and broadcast to thousands of customers with zero per-message markup.
+        </p>
+
+        <!-- Feature Pills matching uploaded logo pillars -->
+        <div class="grid grid-cols-3 gap-3 pt-2 max-w-md">
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+            <i class="fa-solid fa-chart-line text-[#C81D77] text-base mb-1"></i>
+            <div class="text-[11px] font-bold text-white">Digital Marketing</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+            <i class="fa-solid fa-code text-amber-300 text-base mb-1"></i>
+            <div class="text-[11px] font-bold text-white">App Development</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+            <i class="fa-solid fa-bolt text-[#25D366] text-base mb-1"></i>
+            <div class="text-[11px] font-bold text-white">Business Automation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Attribution Footer -->
+      <div class="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 z-10">
+        <div>
+          Built &amp; Powered by <strong class="text-amber-300">Nuhsa Web Tech</strong>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-slate-400">
+          <span><i class="fa-solid fa-globe mr-1 text-emerald-400"></i>nuhsawebtech.in</span>
+          <span><i class="fa-solid fa-phone mr-1 text-emerald-400"></i>+91 76767 00610</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sign Up / Login Form Panel -->
+    <div class="lg:w-7/12 bg-white dark:bg-slate-950 p-6 sm:p-12 flex items-center justify-center">
+      <div class="w-full max-w-md space-y-6">
+        <!-- Auth Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <button id="tab-btn-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-800 text-[#1A1438] dark:text-white shadow-xs">
+            Sign In
+          </button>
+          <button id="tab-btn-signup" onclick="switchAuthMode('signup')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800">
+            Create Account
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Welcome Back</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sign in to your Nuhsa Web Tech WhatsApp API workspace.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Work Email Address</label>
+            <div class="relative">
+              <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="email" id="login-email" required placeholder="you@company.com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#1A1438] via-[#261D52] to-[#C81D77] hover:opacity-95 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>Sign In to Dashboard</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="form-signup" onsubmit="handleSignupSubmit(event)" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Create Workspace Account</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Register your agency or business to launch WhatsApp bulk campaigns.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Full Name *</label>
+              <input type="text" id="signup-name" required placeholder="Nuhsa Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Company / Agency *</label>
+              <input type="text" id="signup-company" required placeholder="Nuhsa Web Tech" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Work Email Address *</label>
+            <input type="email" id="signup-email" required placeholder="admin@nuhsawebtech.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Create Password *</label>
+            <input type="password" id="signup-password" required minlength="4" placeholder="Minimum 4 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create Free Account &amp; Enter</span>
+          </button>
+        </form>
+
+        <!-- Divider + Instant One-Click Demo Access -->
+        <div class="relative flex py-1 items-center">
+          <div class="grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Or Instant Access</span>
+          <div class="grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <button onclick="loginWithDemoAccount()" class="w-full py-3 px-4 rounded-xl border-2 border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <i class="fa-brands fa-whatsapp text-lg text-[#25D366]"></i>
+          <span>One-Click Demo Workspace Login</span>
+        </button>
+
+        <p class="text-center text-[11px] text-slate-400">
+          Official WhatsApp Cloud API Client built by <strong class="text-slate-600 dark:text-slate-300">Nuhsa Web Tech</strong>. Ready for Netlify deployment.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN SAAS DASHBOARD SHELL (HIDDEN UNTIL LOGGED IN)                 -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col lg:flex-row">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between">
+      <div>
+        <!-- Nuhsa Web Tech + WhatsApp Dual Brand Header -->
+        <div class="h-18 px-5 py-3.5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <!-- Custom SVG Logo matching NUHSA WEB-TECH -->
+            <div class="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-xs shrink-0">
+              <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="nuhsaGoldNav" x1="8" y1="12" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D4AF37"/>
+                    <stop offset="50%" stop-color="#F7DF8B"/>
+                    <stop offset="100%" stop-color="#9A7209"/>
+                  </linearGradient>
+                  <radialGradient id="nuhsaDotNav" cx="44" cy="11" r="8" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FF4DA6"/>
+                    <stop offset="100%" stop-color="#C81D77"/>
+                  </radialGradient>
+                </defs>
+                <path d="M12 52V14H21L41 39V22H49V52H40L20 27V52H12Z" fill="url(#nuhsaGoldNav)"/>
+                <circle cx="45" cy="12" r="6.5" fill="url(#nuhsaDotNav)"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-display font-extrabold text-sm tracking-tight text-[#1A1438] dark:text-white">NUHSA</span>
+                <span class="font-display font-bold text-[10px] tracking-widest text-[#C81D77]">WEB-TECH</span>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <i class="fa-brands fa-whatsapp text-xs"></i>
+                <span>WhatsApp Cloud Suite</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-4 space-y-1.5">
+          <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <span>Dashboard Overview</span>
+          </button>
+          <button onclick="switchTab('campaign')" data-tab="campaign" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+            <i class="fa-solid fa-paper-plane w-5 text-center"></i>
+            <span>Bulk Broadcast</span>
+          </button>
+          <button onclick="switchTab('templates')" data-tab="templates" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+            <i class="fa-solid fa-layer-group w-5 text-center"></i>
+            <span>Templates Manager</span>
+            <span id="nav-template-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">1</span>
+          </button>
+          <button onclick="switchTab('contacts')" data-tab="contacts" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+            <i class="fa-solid fa-users w-5 text-center"></i>
+            <span>Audience / CSV</span>
+            <span id="nav-contact-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+          </button>
+          <button onclick="switchTab('logs')" data-tab="logs" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+            <i class="fa-solid fa-terminal w-5 text-center"></i>
+            <span>Delivery Logs</span>
+            <span id="nav-log-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+          </button>
+          <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+            <i class="fa-solid fa-plug w-5 text-center"></i>
+            <span>Meta API Setup</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Nuhsa Web Tech Attribution & User Card -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <!-- User Profile & Logout Box -->
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="sidebar-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Admin User</div>
+            <div id="sidebar-user-company" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Nuhsa Web Tech</div>
+          </div>
+          <button onclick="logoutUser()" title="Logout" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+          </button>
+        </div>
+
+        <!-- Nuhsa Web Tech Agency Banner -->
+        <div class="p-3 rounded-xl bg-gradient-to-br from-[#1A1438] to-[#291E56] text-white border border-amber-400/20">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">API Engineered By</span>
+            <i class="fa-brands fa-whatsapp text-[#25D366] text-sm"></i>
+          </div>
+          <div class="text-xs font-extrabold tracking-wide">NUHSA WEB-TECH</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">www.nuhsawebtech.in • +91 76767 00610</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Dashboard Overview</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Nuhsa Web Tech — Official WhatsApp Cloud API Automation Control Center</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Meta Connection Status Pill -->
+          <button onclick="switchTab('settings')" id="connection-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70 transition-all hover:opacity-90 cursor-pointer">
+            <span id="connection-dot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            <span id="connection-text">API Disconnected</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleDarkMode()" title="Toggle Dark/Light Theme" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Views Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== TAB 0: DASHBOARD OVERVIEW ==================== -->
+        <section id="view-overview" class="tab-view space-y-6">
+          <!-- Welcome Hero Banner -->
+          <div class="nuhsa-hero-bg rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                <i class="fa-brands fa-whatsapp text-sm text-[#25D366]"></i>
+                <span>Nuhsa Web Tech Cloud API Engine</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Welcome back, <span id="hero-user-name" class="text-amber-300">Admin</span>!
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Your direct Meta WhatsApp Cloud API portal is ready. Connect your Meta Developer App credentials, sync approved templates, and dispatch high-converting bulk WhatsApp broadcasts.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button onclick="switchTab('settings')" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-plug mr-1.5 text-amber-300"></i>Connect Meta App
+              </button>
+              <button onclick="switchTab('campaign')" class="px-5 py-3 rounded-xl bg-[#25D366] hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                <i class="fa-solid fa-paper-plane mr-1.5"></i>New Bulk Broadcast
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold mb-2">
+                <span>Queued Contacts</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+              </div>
+              <div id="ov-stat-contacts" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Ready in audience list</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold mb-2">
+                <span>Messages Sent</span>
+                <span class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
+              </div>
+              <div id="ov-stat-sent" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Accepted by Meta (200 OK)</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold mb-2">
+                <span>Delivery Success</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
+              </div>
+              <div id="ov-stat-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+              <div class="text-[11px] text-slate-400 mt-1">Direct Cloud API throughput</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold mb-2">
+                <span>Verified Templates</span>
+                <span class="w-8 h-8 rounded-lg bg-pink-50 dark:bg-pink-950 text-[#C81D77] flex items-center justify-center"><i class="fa-solid fa-certificate"></i></span>
+              </div>
+              <div id="ov-stat-templates" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">1</div>
+              <div class="text-[11px] text-slate-400 mt-1">Approved on Meta WABA</div>
+            </div>
+          </div>
+
+          <!-- 3-Step Quick Onboarding Guide -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white">3-Step Quick Launch Checklist</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div onclick="switchTab('settings')" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 cursor-pointer transition space-y-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-[#1A1438] text-amber-300 text-xs font-bold">Step 1</span>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Connect Meta Cloud API</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Paste your Phone Number ID, WABA ID, and Permanent System User Token from Meta Developers.</p>
+              </div>
+              <div onclick="switchTab('contacts')" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 cursor-pointer transition space-y-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-[#C81D77] text-white text-xs font-bold">Step 2</span>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Upload Audience CSV</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Import 1,000+ phone numbers with country code (e.g. 919876543210) and personalization variables.</p>
+              </div>
+              <div onclick="switchTab('campaign')" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 cursor-pointer transition space-y-2">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Step 3</span>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Launch Bulk Broadcast</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pick your approved template, preview on the live WhatsApp screen, and send in bulk.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: BULK CAMPAIGN SENDER ==================== -->
+        <section id="view-campaign" class="tab-view hidden space-y-6">
+          <!-- KPI Stats Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                <span>Loaded Audience</span>
+                <i class="fa-solid fa-address-book text-emerald-500"></i>
+              </div>
+              <div id="stat-total-contacts" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Ready for dispatch</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                <span>Delivered (200 OK)</span>
+                <i class="fa-solid fa-check-double text-emerald-500"></i>
+              </div>
+              <div id="stat-sent-count" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Accepted by Meta</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                <span>Failed / Rejected</span>
+                <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+              </div>
+              <div id="stat-failed-count" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Check logs for error code</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                <span>Approved Templates</span>
+                <i class="fa-solid fa-certificate text-amber-500"></i>
+              </div>
+              <div id="stat-approved-templates" class="text-2xl font-extrabold text-slate-900 dark:text-white">1</div>
+              <div class="text-[11px] text-slate-400 mt-1">Synced from WABA</div>
+            </div>
+          </div>
+
+          <!-- Two-Column Campaign Builder & Live Phone Preview -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Configuration & Dispatcher (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Step 1: Template Selection -->
+              <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h2 class="font-bold text-base text-slate-900 dark:text-white">Select Verified Message Template</h2>
+                  </div>
+                  <button onclick="fetchMetaTemplates()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate"></i> Sync Meta Templates
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Approved Template</label>
+                    <select id="campaign-template-select" onchange="onCampaignTemplateChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                      <option value="">-- Select a synced template or enter manually --</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Language Code</label>
+                    <input type="text" id="campaign-lang-code" value="en_US" oninput="updatePhonePreview()" placeholder="en or en_US" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+                  </div>
+                </div>
+
+                <!-- Manual Fallback / Override Name -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Template Exact API Name (e.g. <code>hello_world</code> or <code>promo_offer_2026</code>)</label>
+                  <input type="text" id="campaign-template-name" value="hello_world" oninput="updatePhonePreview()" placeholder="Enter exact Meta template name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+
+                <!-- Dynamic Variable Mapping Container -->
+                <div id="variable-mapping-box" class="hidden pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Dynamic Body Variables Mapping</span>
+                    <span class="text-[11px] text-slate-400">Maps to CSV columns or static fallback</span>
+                  </div>
+                  <div id="variable-inputs-list" class="space-y-2.5"></div>
+                </div>
+              </div>
+
+              <!-- Step 2: Audience & Speed Control -->
+              <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <h2 class="font-bold text-base text-slate-900 dark:text-white">Audience &amp; Dispatch Controls</h2>
+                  </div>
+                  <button onclick="switchTab('contacts')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+                    + Upload CSV / Paste Numbers
+                  </button>
+                </div>
+
+                <!-- Quick Audience Summary Bar -->
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <i class="fa-solid fa-users-viewfinder text-lg"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white"><span id="campaign-audience-badge">0</span> Recipients Queued</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Manage list in the Audience / CSV tab</div>
+                    </div>
+                  </div>
+                  <button onclick="switchTab('contacts')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-600 transition cursor-pointer">
+                    Edit Contacts
+                  </button>
+                </div>
+
+                <!-- Delay / Rate Limiter Slider -->
+                <div>
+                  <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-300">Dispatch Throttle Delay (Anti-Spike Protection)</span>
+                    <span id="delay-value-label" class="text-emerald-600 dark:text-emerald-400 font-mono">300 ms / msg (~3.3 msg/sec)</span>
+                  </div>
+                  <input type="range" id="campaign-delay-slider" min="100" max="3000" step="100" value="300" oninput="updateDelayLabel()" class="w-full accent-emerald-600 cursor-pointer" />
+                  <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <span>Fast (100ms)</span>
+                    <span>Balanced (500ms)</span>
+                    <span>Safe Slow (3000ms)</span>
+                  </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="campaign-progress-wrapper" class="hidden space-y-2 pt-2">
+                  <div class="flex justify-between text-xs font-semibold">
+                    <span id="campaign-status-text" class="text-emerald-600 dark:text-emerald-400">Sending campaign...</span>
+                    <span id="campaign-progress-pct" class="font-mono">0%</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="campaign-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-200" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button id="btn-start-campaign" onclick="startBulkCampaign()" class="flex-1 min-w-[200px] py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span>Launch Bulk Campaign</span>
+                  </button>
+                  <button id="btn-pause-campaign" onclick="togglePauseCampaign()" class="hidden py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-pause"></i>
+                    <span>Pause</span>
+                  </button>
+                  <button id="btn-stop-campaign" onclick="stopBulkCampaign()" class="hidden py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-stop"></i>
+                    <span>Stop</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Live WhatsApp Mobile Preview & Mini Console (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+              <!-- Mobile Mockup -->
+              <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live WhatsApp Preview</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-medium">Official Business</span>
+                </div>
+
+                <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-inner">
+                  <!-- WhatsApp Top Header -->
+                  <div class="bg-[#075e54] dark:bg-slate-800 text-white px-4 py-3 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-[#25D366] text-slate-950 flex items-center justify-center font-bold text-sm">
+                      <i class="fa-brands fa-whatsapp text-xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span id="preview-business-title" class="font-bold text-sm truncate">Nuhsa Web Tech</span>
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
+                      </div>
+                      <span class="block text-[11px] text-emerald-100/80">Official Business Account</span>
+                    </div>
+                  </div>
+
+                  <!-- WhatsApp Chat Area -->
+                  <div class="wa-wallpaper p-4 min-h-[240px] flex flex-col justify-end">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm max-w-[92%] border border-slate-200/70 dark:border-slate-700">
+                      <div id="preview-header-text" class="hidden font-bold text-xs text-slate-900 dark:text-white mb-1"></div>
+                      <p id="preview-body-text" class="text-[13px] text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">Welcome and congratulations!! This message demonstrates your ability to send a WhatsApp message notification from the Cloud API, hosted by Meta.</p>
+                      <div id="preview-footer-text" class="hidden text-[11px] text-slate-400 mt-1.5"></div>
+                      <div class="flex items-center justify-end gap-1 mt-1.5">
+                        <span class="text-[10px] text-slate-400">12:00 PM</span>
+                        <i class="fa-solid fa-check-double text-[10px] text-sky-500"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Execution Mini Console -->
+              <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl border border-slate-800 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Graph API Stream</span>
+                  </div>
+                  <button onclick="switchTab('logs')" class="text-[11px] text-emerald-400 hover:underline cursor-pointer">Full Logs &rarr;</button>
+                </div>
+                <div id="mini-console-logs" class="h-44 overflow-y-auto font-mono text-[11px] space-y-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-slate-300">
+                  <div class="text-slate-500">// Nuhsa Web Tech API Engine ready. Waiting to dispatch...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: TEMPLATES SYNC & MANAGER ==================== -->
+        <section id="view-templates" class="tab-view hidden space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Meta WABA Message Templates</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Fetch your approved templates directly from Meta Graph API using your WABA ID &amp; Token.</p>
+            </div>
+            <button onclick="fetchMetaTemplates()" id="btn-sync-templates" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-down"></i>
+              <span>Fetch Templates from Meta</span>
+            </button>
+          </div>
+
+          <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: AUDIENCE / BULK CONTACTS ==================== -->
+        <section id="view-contacts" class="tab-view hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- CSV File Uploader -->
+            <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">1. Upload CSV File</h2>
+                <button onclick="downloadSampleCSV()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer">
+                  <i class="fa-solid fa-download"></i> Download Sample CSV
+                </button>
+              </div>
+              <label for="csv-file-input" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-50/50 dark:bg-slate-800/30">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                  <i class="fa-solid fa-file-csv text-2xl"></i>
+                </div>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Click to select CSV file</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Columns: <code>phone,name,var1,var2</code> (Include country code, e.g., 919876543210)</span>
+                <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCSVUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Quick Paste Numbers -->
+            <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">2. Quick Paste Numbers</h2>
+                <label class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="auto-prefix-91" checked class="accent-emerald-600 rounded" />
+                  <span>Auto-add <code>91</code> to 10-digit numbers</span>
+                </label>
+              </div>
+              <textarea id="manual-contacts-input" rows="4" placeholder="919876543210,Rahul Sharma,OFFER20&#10;919123456789,Priya Patel,OFFER50&#10;9876500000" class="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+              <div class="flex items-center gap-3">
+                <button onclick="parseManualContacts()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                  + Add Numbers to Queue
+                </button>
+                <button onclick="clearAllContacts()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition cursor-pointer">
+                  Clear List
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contacts Data Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Loaded Recipients (<span id="table-contact-count">0</span>)</h3>
+              <button onclick="switchTab('campaign')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Proceed to Campaign &rarr;</button>
+            </div>
+            <div class="overflow-x-auto max-h-96">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase font-bold sticky top-0">
+                  <tr>
+                    <th class="py-3 px-4">#</th>
+                    <th class="py-3 px-4">WhatsApp Phone (E.164)</th>
+                    <th class="py-3 px-4">Name</th>
+                    <th class="py-3 px-4">Var 1</th>
+                    <th class="py-3 px-4">Var 2</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="contacts-table-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr>
+                    <td colspan="6" class="py-8 text-center text-slate-400">No contacts loaded yet. Upload a CSV or paste numbers above.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: DELIVERY LOGS & REPORT ==================== -->
+        <section id="view-logs" class="tab-view hidden space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Real-Time Meta Cloud API Delivery Logs</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Exact HTTP status codes, WhatsApp Message IDs (wamid), and Meta error diagnostics.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="exportLogsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-file-export"></i> Export Report (CSV)
+              </button>
+              <button onclick="clearLogs()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                Clear Logs
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="overflow-x-auto max-h-[520px]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 uppercase font-bold sticky top-0">
+                  <tr>
+                    <th class="py-3 px-4">Time</th>
+                    <th class="py-3 px-4">Phone</th>
+                    <th class="py-3 px-4">Template</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Message ID / Meta Response</th>
+                  </tr>
+                </thead>
+                <tbody id="full-logs-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+                  <tr>
+                    <td colspan="5" class="py-10 text-center text-slate-400 font-sans">No messages dispatched yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: META CLOUD API SETTINGS ==================== -->
+        <section id="view-settings" class="tab-view hidden max-w-3xl space-y-6">
+          <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Connect Your Meta Developer App</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Enter credentials from <strong>Meta for Developers &rarr; WhatsApp &rarr; API Setup</strong> and your System User Token.
+                </p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
+                <i class="fa-brands fa-whatsapp mr-1"></i>Cloud API v21.0
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Phone Number ID *</label>
+                <input type="text" id="cfg-phone-id" placeholder="e.g. 482910472910482" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">WhatsApp Business Account ID (WABA ID) *</label>
+                <input type="text" id="cfg-waba-id" placeholder="e.g. 391048271940281" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Permanent System User Access Token *</label>
+              <div class="relative">
+                <input type="password" id="cfg-access-token" placeholder="EAABsbCS1iHgBO..." class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:ring-2 focus:ring-emerald-500 outline-none" />
+                <button type="button" onclick="toggleTokenVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                  <i id="token-eye-icon" class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Stored locally in your browser's <code>localStorage</code>. Communicates directly with <code>graph.facebook.com</code>.</p>
+            </div>
+
+            <div class="sm:w-1/2">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Meta Graph API Version</label>
+              <input type="text" id="cfg-api-version" value="v21.0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="saveAndTestConnection()" id="btn-test-connection" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-plug-circle-check"></i>
+                <span>Save &amp; Verify Meta Connection</span>
+              </button>
+              <button onclick="resetConfig()" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                Reset Credentials
+              </button>
+            </div>
+
+            <!-- Connection Diagnostic Output -->
+            <div id="connection-diagnostic-box" class="hidden p-4 rounded-xl border text-xs font-mono space-y-1"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Global SaaS Footer -->
+      <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-[#1A1438] dark:text-amber-300">NUHSA WEB-TECH</span>
+          <span>• Official WhatsApp Cloud API Bulk Platform</span>
+        </div>
+        <div>
+          <span>www.nuhsawebtech.in | +91 76767 00610</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STORAGE KEYS & STATE ====================
+    const USERS_STORAGE_KEY = 'nuhsa_wa_users_v1';
+    const SESSION_STORAGE_KEY = 'nuhsa_wa_session_v1';
+    const CONFIG_STORAGE_KEY = 'nuhsa_wa_cloud_config_v1';
+
+    let currentUser = null;
+    let config = {
+      phoneId: '',
+      wabaId: '',
+      accessToken: '',
+      apiVersion: 'v21.0',
+      connected: false,
+      verifiedNumber: ''
+    };
+
+    let syncedTemplates = [
+      {
+        name: 'hello_world',
+        language: 'en_US',
+        status: 'APPROVED',
+        category: 'UTILITY',
+        body: 'Welcome and congratulations!! This message demonstrates your ability to send a WhatsApp message notification from the Cloud API, hosted by Meta. Thank you for taking the time to test with us.',
+        header: '',
+        footer: 'WhatsApp Business Platform',
+        varCount: 0
+      }
+    ];
+
+    let contacts = [];
+    let deliveryLogs = [];
+    let campaignState = {
+      running: false,
+      paused: false,
+      stopRequested: false,
+      sent: 0,
+      failed: 0
+    };
+
+    // ==================== AUTHENTICATION (SIGN UP / LOGIN / DEMO) ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      checkExistingSession();
+      loadSavedConfig();
+      renderTemplatesUI();
+      updateDashboardStats();
+      updatePhonePreview();
+    });
+
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById('form-login');
+      const signupForm = document.getElementById('form-signup');
+      const btnLogin = document.getElementById('tab-btn-login');
+      const btnSignup = document.getElementById('tab-btn-signup');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        btnLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-800 text-[#1A1438] dark:text-white shadow-xs';
+        btnSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800';
+      } else {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        btnSignup.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-800 text-[#1A1438] dark:text-white shadow-xs';
+        btnLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800';
+      }
+    }
+
+    function getRegisteredUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function handleSignupSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const company = document.getElementById('signup-company').value.trim() || 'Nuhsa Web Tech';
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+
+      const users = getRegisteredUsers();
+      if (users.some(u => u.email === email)) {
+        showToast('An account with this email already exists. Please Sign In.', 'warning');
+        switchAuthMode('login');
+        document.getElementById('login-email').value = email;
+        return;
+      }
+
+      const newUser = { name, company, email, password };
+      users.push(newUser);
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+      establishSession(newUser);
+      showToast(`Welcome to Nuhsa Web Tech, ${name}!`);
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const users = getRegisteredUsers();
+      const matched = users.find(u => u.email === email && u.password === password);
+
+      if (!matched) {
+        showToast('Invalid email or password. Use Create Account or Demo Login.', 'error');
+        return;
+      }
+
+      establishSession(matched);
+      showToast(`Signed in as ${matched.name}`);
+    }
+
+    function loginWithDemoAccount() {
+      const demoUser = {
+        name: 'Nuhsa Admin',
+        company: 'Nuhsa Web Tech',
+        email: 'admin@nuhsawebtech.in'
+      };
+      establishSession(demoUser);
+      showToast('Logged into Nuhsa Web Tech Demo Workspace!');
+    }
+
+    function establishSession(user) {
+      currentUser = { name: user.name, company: user.company, email: user.email };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+      applyUserToUI();
+      document.getElementById('auth-gateway').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+    }
+
+    function checkExistingSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (raw) {
+          currentUser = JSON.parse(raw);
+          applyUserToUI();
+          document.getElementById('auth-gateway').classList.add('hidden');
+          const shell = document.getElementById('app-shell');
+          shell.classList.remove('hidden');
+          shell.classList.add('flex');
+        }
+      } catch (e) {
+        console.error('Session check failed:', e);
+      }
+    }
+
+    function applyUserToUI() {
+      if (!currentUser) return;
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-company').textContent = currentUser.company;
+      document.getElementById('hero-user-name').textContent = currentUser.name;
+      document.getElementById('preview-business-title').textContent = currentUser.company || 'Nuhsa Web Tech';
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      currentUser = null;
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('hidden');
+      shell.classList.remove('flex');
+      document.getElementById('auth-gateway').classList.remove('hidden');
+      showToast('Logged out successfully.', 'warning');
+    }
+
+    // ==================== CONFIG LOAD & SAVE ====================
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+        if (raw) {
+          config = { ...config, ...JSON.parse(raw) };
+          document.getElementById('cfg-phone-id').value = config.phoneId || '';
+          document.getElementById('cfg-waba-id').value = config.wabaId || '';
+          document.getElementById('cfg-access-token').value = config.accessToken || '';
+          document.getElementById('cfg-api-version').value = config.apiVersion || 'v21.0';
+          updateConnectionBadge(config.connected, config.verifiedNumber);
+          if (config.connected && config.wabaId && config.accessToken) {
+            fetchMetaTemplates(true);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load config:', e);
+      }
+    }
+
+    // ==================== UI NAVIGATION & THEME ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all';
+        }
+      });
+
+      const titles = {
+        overview: ['Dashboard Overview', 'Nuhsa Web Tech — Official WhatsApp Cloud API Automation Control Center'],
+        campaign: ['Bulk Broadcast Campaign', 'Dispatch verified WhatsApp templates to thousands of contacts'],
+        templates: ['Templates Manager', 'Inspect approved WhatsApp templates synced from your Meta WABA'],
+        contacts: ['Audience & CSV Manager', 'Upload CSV spreadsheets or paste phone numbers in bulk'],
+        logs: ['Live Delivery Logs', 'Real-time Meta Graph API execution responses and CSV reports'],
+        settings: ['Meta Cloud API Configuration', 'Connect your Meta Developer App, Phone Number ID & System User Token']
+      };
+      document.getElementById('page-title').textContent = titles[tabId][0];
+      document.getElementById('page-subtitle').textContent = titles[tabId][1];
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-700'
+        : type === 'warning'
+        ? 'bg-amber-500 text-white border-amber-600'
+        : 'bg-[#1A1438] dark:bg-emerald-600 text-white border-slate-800';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colors}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4500);
+    }
+
+    function toggleTokenVisibility() {
+      const input = document.getElementById('cfg-access-token');
+      const icon = document.getElementById('token-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    // ==================== META CLOUD API CONNECTION ====================
+    async function saveAndTestConnection() {
+      const phoneId = document.getElementById('cfg-phone-id').value.trim();
+      const wabaId = document.getElementById('cfg-waba-id').value.trim();
+      const accessToken = document.getElementById('cfg-access-token').value.trim();
+      const apiVersion = document.getElementById('cfg-api-version').value.trim() || 'v21.0';
+
+      if (!phoneId || !accessToken) {
+        showToast('Please enter at least Phone Number ID and Access Token.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-test-connection');
+      const diagBox = document.getElementById('connection-diagnostic-box');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Verifying with Meta...</span>`;
+
+      try {
+        const res = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneId}?fields=display_phone_number,verified_name,quality_rating`, {
+          headers: { 'Authorization': `Bearer ${accessToken}` }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.id) {
+          config = {
+            phoneId,
+            wabaId,
+            accessToken,
+            apiVersion,
+            connected: true,
+            verifiedNumber: data.display_phone_number || phoneId
+          };
+          localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
+          updateConnectionBadge(true, config.verifiedNumber);
+
+          diagBox.className = 'p-4 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-mono space-y-1';
+          diagBox.innerHTML = `
+            <div class="font-bold">✓ Connected to Meta WhatsApp Cloud API</div>
+            <div>Verified Name: ${data.verified_name || 'N/A'}</div>
+            <div>Display Phone: ${data.display_phone_number || 'N/A'}</div>
+            <div>Quality Rating: ${data.quality_rating || 'GREEN'}</div>
+          `;
+          diagBox.classList.remove('hidden');
+          showToast('Meta Cloud API Connected Successfully!');
+
+          if (wabaId) {
+            await fetchMetaTemplates(true);
+          }
+        } else {
+          const errMsg = data.error?.message || 'Invalid credentials or permissions.';
+          throw new Error(errMsg);
+        }
+      } catch (err) {
+        config.connected = false;
+        updateConnectionBadge(false);
+        diagBox.className = 'p-4 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/50 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs font-mono space-y-1';
+        diagBox.innerHTML = `<div class="font-bold">✗ Connection Failed</div><div>${err.message}</div>`;
+        diagBox.classList.remove('hidden');
+        showToast(`Meta Error: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-plug-circle-check"></i><span>Save &amp; Verify Meta Connection</span>`;
+      }
+    }
+
+    function resetConfig() {
+      localStorage.removeItem(CONFIG_STORAGE_KEY);
+      config = { phoneId: '', wabaId: '', accessToken: '', apiVersion: 'v21.0', connected: false, verifiedNumber: '' };
+      document.getElementById('cfg-phone-id').value = '';
+      document.getElementById('cfg-waba-id').value = '';
+      document.getElementById('cfg-access-token').value = '';
+      document.getElementById('connection-diagnostic-box').classList.add('hidden');
+      updateConnectionBadge(false);
+      showToast('Credentials cleared from browser storage.', 'warning');
+    }
+
+    function updateConnectionBadge(isConnected, label = '') {
+      const badge = document.getElementById('connection-badge');
+      const dot = document.getElementById('connection-dot');
+      const text = document.getElementById('connection-text');
+
+      if (isConnected) {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-all cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = label ? `Connected (${label})` : 'Meta API Connected';
+      } else {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70 transition-all cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        text.textContent = 'API Disconnected';
+      }
+    }
+
+    // ==================== META TEMPLATES SYNC ====================
+    async function fetchMetaTemplates(silent = false) {
+      if (!config.wabaId || !config.accessToken) {
+        if (!silent) showToast('Configure WABA ID and Access Token in Meta API Setup first.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-sync-templates');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Syncing...</span>`;
+      }
+
+      try {
+        const url = `https://graph.facebook.com/${config.apiVersion}/${config.wabaId}/message_templates?limit=100`;
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${config.accessToken}` }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'Unable to fetch templates from Meta.');
+        }
+
+        const parsed = (data.data || []).map(tpl => {
+          const bodyComp = (tpl.components || []).find(c => c.type === 'BODY');
+          const headerComp = (tpl.components || []).find(c => c.type === 'HEADER');
+          const footerComp = (tpl.components || []).find(c => c.type === 'FOOTER');
+          const bodyText = bodyComp?.text || '';
+          const matches = bodyText.match(/\{\{\d+\}\}/g) || [];
+          const uniqueVars = [...new Set(matches)];
+
+          return {
+            name: tpl.name,
+            language: tpl.language,
+            status: tpl.status,
+            category: tpl.category,
+            body: bodyText,
+            header: headerComp?.format === 'TEXT' ? headerComp.text : '',
+            footer: footerComp?.text || '',
+            varCount: uniqueVars.length
+          };
+        });
+
+        if (parsed.length > 0) {
+          syncedTemplates = parsed;
+        }
+        renderTemplatesUI();
+        updateDashboardStats();
+        if (!silent) showToast(`Synced ${parsed.length} templates from Meta WABA!`);
+      } catch (err) {
+        if (!silent) showToast(`Sync Error: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i><span>Fetch Templates from Meta</span>`;
+        }
+      }
+    }
+
+    function renderTemplatesUI() {
+      const select = document.getElementById('campaign-template-select');
+      const grid = document.getElementById('templates-grid');
+
+      select.innerHTML = `<option value="">-- Select a synced template (${syncedTemplates.length}) --</option>`;
+      syncedTemplates.forEach((tpl, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${tpl.name} (${tpl.language}) — [${tpl.status}]`;
+        select.appendChild(opt);
+      });
+
+      grid.innerHTML = syncedTemplates.map((tpl, idx) => {
+        const badgeColor = tpl.status === 'APPROVED'
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+          : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-mono font-bold text-sm text-slate-900 dark:text-white break-all">${tpl.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badgeColor}">${tpl.status}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold">${tpl.category}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">${tpl.language}</span>
+                <span>${tpl.varCount} Variable(s)</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/70 whitespace-pre-wrap line-clamp-4">${tpl.body || '(No text body)'}</p>
+            </div>
+            <button onclick="useTemplateInCampaign(${idx})" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 text-xs font-bold transition cursor-pointer">
+              Use in Bulk Broadcast &rarr;
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function useTemplateInCampaign(idx) {
+      switchTab('campaign');
+      const select = document.getElementById('campaign-template-select');
+      select.value = idx;
+      onCampaignTemplateChange();
+    }
+
+    function onCampaignTemplateChange() {
+      const idx = document.getElementById('campaign-template-select').value;
+      const varBox = document.getElementById('variable-mapping-box');
+      const varList = document.getElementById('variable-inputs-list');
+
+      if (idx === '') {
+        varBox.classList.add('hidden');
+        varList.innerHTML = '';
+        updatePhonePreview();
+        return;
+      }
+
+      const tpl = syncedTemplates[Number(idx)];
+      document.getElementById('campaign-template-name').value = tpl.name;
+      document.getElementById('campaign-lang-code').value = tpl.language;
+
+      if (tpl.varCount > 0) {
+        varBox.classList.remove('hidden');
+        varList.innerHTML = '';
+        for (let i = 1; i <= tpl.varCount; i++) {
+          const defaultCol = i === 1 ? 'name' : i === 2 ? 'var1' : 'var2';
+          varList.innerHTML += `
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <span class="sm:col-span-2 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">{{${i}}}</span>
+              <select id="var-map-${i}" onchange="updatePhonePreview()" class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                <option value="name" ${defaultCol === 'name' ? 'selected' : ''}>CSV Column: name</option>
+                <option value="var1" ${defaultCol === 'var1' ? 'selected' : ''}>CSV Column: var1</option>
+                <option value="var2" ${defaultCol === 'var2' ? 'selected' : ''}>CSV Column: var2</option>
+                <option value="static">Use Static Fallback Value</option>
+              </select>
+              <input type="text" id="var-fallback-${i}" oninput="updatePhonePreview()" placeholder="Fallback value (e.g. Customer)" value="${i === 1 ? 'Customer' : 'SPECIAL20'}" class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            </div>
+          `;
+        }
+      } else {
+        varBox.classList.add('hidden');
+        varList.innerHTML = '';
+      }
+
+      updatePhonePreview();
+    }
+
+    function updatePhonePreview() {
+      const idx = document.getElementById('campaign-template-select').value;
+      const headerEl = document.getElementById('preview-header-text');
+      const bodyEl = document.getElementById('preview-body-text');
+      const footerEl = document.getElementById('preview-footer-text');
+
+      if (idx === '') {
+        const manualName = document.getElementById('campaign-template-name').value || 'hello_world';
+        headerEl.classList.add('hidden');
+        footerEl.classList.add('hidden');
+        bodyEl.textContent = `[Template: ${manualName}]\nYour verified WhatsApp template message will be delivered to all queued recipients.`;
+        return;
+      }
+
+      const tpl = syncedTemplates[Number(idx)];
+      if (tpl.header) {
+        headerEl.textContent = tpl.header;
+        headerEl.classList.remove('hidden');
+      } else {
+        headerEl.classList.add('hidden');
+      }
+
+      let renderedBody = tpl.body;
+      const sampleContact = contacts[0] || { name: 'Rahul Sharma', var1: 'OFFER25', var2: '2026' };
+
+      for (let i = 1; i <= tpl.varCount; i++) {
+        const mapCol = document.getElementById(`var-map-${i}`)?.value || 'static';
+        const fallback = document.getElementById(`var-fallback-${i}`)?.value || `Val${i}`;
+        const resolved = mapCol === 'static' ? fallback : (sampleContact[mapCol] || fallback);
+        renderedBody = renderedBody.replaceAll(`{{${i}}}`, resolved);
+      }
+
+      bodyEl.textContent = renderedBody;
+
+      if (tpl.footer) {
+        footerEl.textContent = tpl.footer;
+        footerEl.classList.remove('hidden');
+      } else {
+        footerEl.classList.add('hidden');
+      }
+    }
+
+    // ==================== CONTACTS / CSV PARSER ====================
+    function sanitizePhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      const auto91 = document.getElementById('auto-prefix-91')?.checked;
+      if (auto91 && digits.length === 10) {
+        digits = '91' + digits;
+      }
+      return digits;
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length === 0) return;
+
+        const firstCols = lines[0].split(',').map(c => c.trim().toLowerCase());
+        const hasHeader = firstCols[0] === 'phone' || firstCols[0] === 'mobile' || firstCols[0] === 'number';
+        const startIdx = hasHeader ? 1 : 0;
+
+        let added = 0;
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          const phone = sanitizePhone(cols[0]);
+          if (phone.length >= 10) {
+            contacts.push({
+              phone,
+              name: cols[1] || 'Customer',
+              var1: cols[2] || '',
+              var2: cols[3] || ''
+            });
+            added++;
+          }
+        }
+        renderContactsTable();
+        updateDashboardStats();
+        updatePhonePreview();
+        showToast(`Imported ${added} valid contacts from CSV!`);
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function parseManualContacts() {
+      const raw = document.getElementById('manual-contacts-input').value;
+      const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+      let added = 0;
+
+      lines.forEach(line => {
+        const cols = line.split(',').map(c => c.trim());
+        const phone = sanitizePhone(cols[0]);
+        if (phone.length >= 10) {
+          contacts.push({
+            phone,
+            name: cols[1] || 'Customer',
+            var1: cols[2] || '',
+            var2: cols[3] || ''
+          });
+          added++;
+        }
+      });
+
+      if (added > 0) {
+        document.getElementById('manual-contacts-input').value = '';
+        renderContactsTable();
+        updateDashboardStats();
+        updatePhonePreview();
+        showToast(`Added ${added} recipients to queue!`);
+      } else {
+        showToast('No valid phone numbers found. Include country code (e.g. 919876543210).', 'warning');
+      }
+    }
+
+    function removeContact(index) {
+      contacts.splice(index, 1);
+      renderContactsTable();
+      updateDashboardStats();
+    }
+
+    function clearAllContacts() {
+      contacts = [];
+      renderContactsTable();
+      updateDashboardStats();
+      showToast('Audience list cleared.', 'warning');
+    }
+
+    function renderContactsTable() {
+      const tbody = document.getElementById('contacts-table-body');
+      document.getElementById('table-contact-count').textContent = contacts.length;
+
+      if (contacts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No contacts loaded yet. Upload a CSV or paste numbers above.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = contacts.slice(0, 250).map((c, idx) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2.5 px-4 text-slate-400">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-mono font-semibold text-slate-900 dark:text-white">${c.phone}</td>
+          <td class="py-2.5 px-4">${c.name}</td>
+          <td class="py-2.5 px-4 text-slate-500">${c.var1 || '-'}</td>
+          <td class="py-2.5 px-4 text-slate-500">${c.var2 || '-'}</td>
+          <td class="py-2.5 px-4 text-right">
+            <button onclick="removeContact(${idx})" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `).join('');
+
+      if (contacts.length > 250) {
+        tbody.innerHTML += `<tr><td colspan="6" class="py-3 text-center text-xs text-slate-400">Showing first 250 of ${contacts.length} contacts (all ${contacts.length} will be sent).</td></tr>`;
+      }
+    }
+
+    function downloadSampleCSV() {
+      const sample = "phone,name,var1,var2\n919876543210,Rahul Sharma,WELCOME20,Sunday\n919123456789,Priya Patel,VIP50,Monday\n";
+      const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nuhsa_sample_whatsapp_contacts.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== BULK CAMPAIGN DISPATCH ENGINE ====================
+    function updateDelayLabel() {
+      const ms = Number(document.getElementById('campaign-delay-slider').value);
+      const rate = (1000 / ms).toFixed(1);
+      document.getElementById('delay-value-label').textContent = `${ms} ms / msg (~${rate} msg/sec)`;
+    }
+
+    function buildTemplateComponents(contact) {
+      const idx = document.getElementById('campaign-template-select').value;
+      if (idx === '') return [];
+      const tpl = syncedTemplates[Number(idx)];
+      if (!tpl || tpl.varCount === 0) return [];
+
+      const parameters = [];
+      for (let i = 1; i <= tpl.varCount; i++) {
+        const mapCol = document.getElementById(`var-map-${i}`)?.value || 'static';
+        const fallback = document.getElementById(`var-fallback-${i}`)?.value || `Val${i}`;
+        const textValue = mapCol === 'static' ? fallback : (contact[mapCol] || fallback);
+        parameters.push({ type: 'text', text: String(textValue) });
+      }
+
+      return [{ type: 'body', parameters }];
+    }
+
+    async function startBulkCampaign() {
+      if (!config.phoneId || !config.accessToken) {
+        showToast('Connect your Meta Phone Number ID & Token in Meta API Setup first!', 'error');
+        switchTab('settings');
+        return;
+      }
+
+      if (contacts.length === 0) {
+        showToast('Please upload a CSV or paste recipient numbers first!', 'warning');
+        switchTab('contacts');
+        return;
+      }
+
+      const templateName = document.getElementById('campaign-template-name').value.trim();
+      const langCode = document.getElementById('campaign-lang-code').value.trim() || 'en';
+      if (!templateName) {
+        showToast('Please select or enter an approved Template Name.', 'error');
+        return;
+      }
+
+      campaignState = { running: true, paused: false, stopRequested: false, sent: 0, failed: 0 };
+      updateDashboardStats();
+
+      document.getElementById('btn-start-campaign').classList.add('hidden');
+      document.getElementById('btn-pause-campaign').classList.remove('hidden');
+      document.getElementById('btn-stop-campaign').classList.remove('hidden');
+      document.getElementById('campaign-progress-wrapper').classList.remove('hidden');
+
+      const miniConsole = document.getElementById('mini-console-logs');
+      miniConsole.innerHTML = `<div class="text-emerald-400">// [Nuhsa Cloud Engine] Dispatching ${contacts.length} messages with '${templateName}'...</div>`;
+
+      const endpoint = `https://graph.facebook.com/${config.apiVersion}/${config.phoneId}/messages`;
+
+      for (let i = 0; i < contacts.length; i++) {
+        if (campaignState.stopRequested) {
+          appendMiniLog('Campaign stopped manually by user.', 'warn');
+          break;
+        }
+
+        while (campaignState.paused && !campaignState.stopRequested) {
+          await new Promise(r => setTimeout(r, 250));
+        }
+
+        const contact = contacts[i];
+        const components = buildTemplateComponents(contact);
+
+        const payload = {
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: contact.phone,
+          type: 'template',
+          template: {
+            name: templateName,
+            language: { code: langCode }
+          }
+        };
+        if (components.length > 0) {
+          payload.template.components = components;
+        }
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${config.accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+          const timestamp = new Date().toLocaleTimeString();
+
+          if (response.ok && data.messages?.[0]?.id) {
+            const wamid = data.messages[0].id;
+            campaignState.sent++;
+            appendMiniLog(`[${i + 1}/${contacts.length}] SENT -> ${contact.phone} (${wamid.slice(0, 18)}...)`, 'success');
+            recordDeliveryLog({ time: timestamp, phone: contact.phone, template: templateName, status: 'SENT', detail: wamid });
+          } else {
+            const errCode = data.error?.code ? `#${data.error.code} ` : '';
+            const errMsg = data.error?.message || 'Unknown Graph API Error';
+            campaignState.failed++;
+            appendMiniLog(`[${i + 1}/${contacts.length}] FAIL -> ${contact.phone}: ${errCode}${errMsg}`, 'error');
+            recordDeliveryLog({ time: timestamp, phone: contact.phone, template: templateName, status: 'FAILED', detail: `${errCode}${errMsg}` });
+          }
+        } catch (networkErr) {
+          campaignState.failed++;
+          const timestamp = new Date().toLocaleTimeString();
+          appendMiniLog(`[${i + 1}/${contacts.length}] NET ERR -> ${contact.phone}: ${networkErr.message}`, 'error');
+          recordDeliveryLog({ time: timestamp, phone: contact.phone, template: templateName, status: 'FAILED', detail: networkErr.message });
+        }
+
+        const pct = Math.round(((i + 1) / contacts.length) * 100);
+        document.getElementById('campaign-progress-bar').style.width = `${pct}%`;
+        document.getElementById('campaign-progress-pct').textContent = `${pct}%`;
+        document.getElementById('campaign-status-text').textContent = `Processed ${i + 1} of ${contacts.length}...`;
+        updateDashboardStats();
+
+        const delayMs = Number(document.getElementById('campaign-delay-slider').value);
+        if (i < contacts.length - 1 && !campaignState.stopRequested) {
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+      }
+
+      campaignState.running = false;
+      document.getElementById('btn-start-campaign').classList.remove('hidden');
+      document.getElementById('btn-pause-campaign').classList.add('hidden');
+      document.getElementById('btn-stop-campaign').classList.add('hidden');
+      document.getElementById('campaign-status-text').textContent = campaignState.stopRequested ? 'Campaign Stopped' : 'Campaign Completed!';
+      showToast(`Campaign finished! Sent: ${campaignState.sent}, Failed: ${campaignState.failed}`);
+    }
+
+    function togglePauseCampaign() {
+      campaignState.paused = !campaignState.paused;
+      const btn = document.getElementById('btn-pause-campaign');
+      if (campaignState.paused) {
+        btn.innerHTML = `<i class="fa-solid fa-play"></i><span>Resume</span>`;
+        document.getElementById('campaign-status-text').textContent = 'Campaign Paused';
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-pause"></i><span>Pause</span>`;
+        document.getElementById('campaign-status-text').textContent = 'Resuming campaign...';
+      }
+    }
+
+    function stopBulkCampaign() {
+      campaignState.stopRequested = true;
+      campaignState.paused = false;
+    }
+
+    // ==================== LOGS & REPORTING ====================
+    function appendMiniLog(text, type = 'info') {
+      const box = document.getElementById('mini-console-logs');
+      const div = document.createElement('div');
+      div.className = type === 'error' ? 'text-rose-400' : type === 'success' ? 'text-emerald-400' : 'text-amber-300';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function recordDeliveryLog(entry) {
+      deliveryLogs.unshift(entry);
+      document.getElementById('nav-log-count').textContent = deliveryLogs.length;
+
+      const tbody = document.getElementById('full-logs-table-body');
+      if (deliveryLogs.length === 1) {
+        tbody.innerHTML = '';
+      }
+
+      const badge = entry.status === 'SENT'
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-bold text-[10px]">200 SENT</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 font-bold text-[10px]">FAILED</span>`;
+
+      const row = document.createElement('tr');
+      row.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
+      row.innerHTML = `
+        <td class="py-2.5 px-4 text-slate-400 whitespace-nowrap">${entry.time}</td>
+        <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white">${entry.phone}</td>
+        <td class="py-2.5 px-4 text-slate-500">${entry.template}</td>
+        <td class="py-2.5 px-4">${badge}</td>
+        <td class="py-2.5 px-4 text-slate-600 dark:text-slate-300 break-all">${entry.detail}</td>
+      `;
+      tbody.prepend(row);
+    }
+
+    function clearLogs() {
+      deliveryLogs = [];
+      document.getElementById('nav-log-count').textContent = '0';
+      document.getElementById('full-logs-table-body').innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 font-sans">No messages dispatched yet.</td></tr>`;
+    }
+
+    function exportLogsCSV() {
+      if (deliveryLogs.length === 0) {
+        showToast('No delivery logs available to export.', 'warning');
+        return;
+      }
+      const header = 'Time,Phone,Template,Status,Details\n';
+      const rows = deliveryLogs.map(l => `"${l.time}","${l.phone}","${l.template}","${l.status}","${l.detail.replace(/"/g, '""')}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nuhsa_whatsapp_report_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateDashboardStats() {
+      document.getElementById('stat-total-contacts').textContent = contacts.length;
+      document.getElementById('campaign-audience-badge').textContent = contacts.length;
+      document.getElementById('nav-contact-count').textContent = contacts.length;
+      document.getElementById('ov-stat-contacts').textContent = contacts.length;
+
+      document.getElementById('stat-sent-count').textContent = campaignState.sent;
+      document.getElementById('ov-stat-sent').textContent = campaignState.sent;
+      document.getElementById('stat-failed-count').textContent = campaignState.failed;
+
+      const totalProcessed = campaignState.sent + campaignState.failed;
+      const rate = totalProcessed > 0 ? Math.round((campaignState.sent / totalProcessed) * 100) : 100;
+      document.getElementById('ov-stat-rate').textContent = `${rate}%`;
+
+      const approvedCount = syncedTemplates.filter(t => t.status === 'APPROVED').length;
+      document.getElementById('stat-approved-templates').textContent = approvedCount;
+      document.getElementById('ov-stat-templates').textContent = approvedCount;
+      document.getElementById('nav-template-count').textContent = syncedTemplates.length;
+    }
+  </script>
+</body>
+</html>
